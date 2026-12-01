@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Cite the SURVPATH paper and acknowledge this independently implemented course project."
+title: "Independent implementation of SURVPATH"
+authors:
+  - name: "SurvPath course project team"
+type: software
+version: 0.2.0
+preferred-citation:
+  type: conference-paper
+  title: "Modeling Dense Multimodal Interactions Between Biological Pathways and Histology for Survival Prediction"
+  authors:
+    - family-names: Jaume
+      given-names: Guillaume
+    - family-names: Vaidya
+      given-names: Anurag
+    - family-names: Chen
+      given-names: Richard J.
+    - family-names: Williamson
+      given-names: Drew F. K.
+    - family-names: Liang
+      given-names: Paul Pu
+    - family-names: Mahmood
+      given-names: Faisal
+  year: 2024
+  conference:
+    name: "IEEE/CVF Conference on Computer Vision and Pattern Recognition"
+  url: "https://arxiv.org/abs/2304.06819"

@@ -1,0 +1,2 @@
+# PyTorch checkpoints generated during training
+*.pt
