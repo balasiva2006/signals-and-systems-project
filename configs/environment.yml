@@ -1,0 +1,17 @@
+name: survpath
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - openslide=4.0.0
+  - pip:
+      - numpy==1.26.4
+      - pandas==2.2.3
+      - scipy==1.14.1
+      - matplotlib==3.9.2
+      - pillow==11.0.0
+      - openslide-python==1.4.1
+      - opencv-python-headless==4.10.0.84
+      - gdown==5.2.0
+      - scikit-learn==1.5.2

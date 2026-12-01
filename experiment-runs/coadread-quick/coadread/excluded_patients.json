@@ -1,0 +1,10 @@
+[
+  {
+    "patient": "TCGA-EI-6883",
+    "reason": "absent from released RNA table"
+  },
+  {
+    "patient": "TCGA-G4-6323",
+    "reason": "absent from released RNA table"
+  }
+]
