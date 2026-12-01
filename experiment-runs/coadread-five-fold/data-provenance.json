@@ -1,0 +1,14 @@
+{
+  "source": "https://github.com/mahmoodlab/SurvPath",
+  "commit": "3f73ddd6705ec67d643020c5bb04fb13f9f382cc",
+  "files": {
+    "datasets_csv/metadata/tcga_coadread.csv": "7a39ada35e7a30fc4585c1119a8fa6401d5e59592e3baa02d12f598ac4c35d9e",
+    "datasets_csv/raw_rna_data/combine/coadread/rna_clean.csv": "b109e1fc502e49ecdce49cf767daf47ac779f017c3ddf3a68cf0023fe18599c9",
+    "datasets_csv/metadata/combine_signatures.csv": "e326b41ae574ec0ea6f3a4f380ce54090e5b6041111f7cc325392d32616074b4",
+    "splits/5foldcv/tcga_coadread/splits_0.csv": "e82ea5df3fe49c5e24acff8c9d0c04578f22fdb6101cc562ab22eb2627b62e11",
+    "splits/5foldcv/tcga_coadread/splits_1.csv": "5925389a9f7fdcd3c77887efdc0bf8e76cb4a71bcf472db44bb13bb9e34d172c",
+    "splits/5foldcv/tcga_coadread/splits_2.csv": "4216acb5a462c74a276fe4ce288bf084bbdc155e419587a84fb954df6dd76afe",
+    "splits/5foldcv/tcga_coadread/splits_3.csv": "ba26b6c28d55380744fed46564ddcfbcecc0da70017f111c63762a0f61074acb",
+    "splits/5foldcv/tcga_coadread/splits_4.csv": "a65b2fb1fa0f398d2d435bcdfdd766a6430cb1a0c985ff9e5dcd00b9431cda76"
+  }
+}

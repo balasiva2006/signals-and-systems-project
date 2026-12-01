@@ -1,0 +1,32 @@
+[
+  {
+    "epoch": 1,
+    "training_nll": 0.8862777685250387,
+    "validation_nll": 0.5714532457458884,
+    "validation_c_index": 0.6151761517615176
+  },
+  {
+    "epoch": 2,
+    "training_nll": 0.5292573806343754,
+    "validation_nll": 0.5846209587779507,
+    "validation_c_index": 0.6368563685636857
+  },
+  {
+    "epoch": 3,
+    "training_nll": 0.526080927061218,
+    "validation_nll": 0.603765550278016,
+    "validation_c_index": 0.6097560975609756
+  },
+  {
+    "epoch": 4,
+    "training_nll": 0.5571790639497645,
+    "validation_nll": 0.5700195773657578,
+    "validation_c_index": 0.6287262872628726
+  },
+  {
+    "epoch": 5,
+    "training_nll": 0.5453116466376654,
+    "validation_nll": 0.8831109871615225,
+    "validation_c_index": 0.6693766937669376
+  }
+]

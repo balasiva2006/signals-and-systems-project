@@ -1,0 +1,8 @@
+{
+  "partition": "validation",
+  "patients": 45,
+  "nll": 0.45441506426367495,
+  "c_index": 0.5769230769230769,
+  "risk_threshold": -3.8770666122436523,
+  "logrank_p": 0.2685781513995294
+}

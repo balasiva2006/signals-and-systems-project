@@ -1,0 +1,25 @@
+{
+  "inputs": "synthetic tokens with identity Q, K and V projections",
+  "dense_masked_reference_matches": true,
+  "original": {
+    "patch_2_weight_for_pathway_1": 0.25086942315101624,
+    "pathway_1_output": [
+      0.7526082992553711,
+      0.49826112389564514
+    ]
+  },
+  "patch_2_changed": {
+    "patch_2_weight_for_pathway_1": 0.579380989074707,
+    "pathway_1_output": [
+      2.019857406616211,
+      0.7182855606079102
+    ]
+  },
+  "score_entries": {
+    "pathways": 331,
+    "patches": 4096,
+    "dense": 19598329,
+    "survpath": 2821113,
+    "dense_to_survpath_ratio": 6.947020200892343
+  }
+}

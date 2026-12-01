@@ -1,0 +1,8 @@
+[
+  {
+    "epoch": 1,
+    "training_nll": 0.8734347224617064,
+    "validation_nll": 0.4531189036266557,
+    "validation_c_index": 0.6910569105691057
+  }
+]

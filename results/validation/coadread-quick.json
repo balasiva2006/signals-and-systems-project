@@ -1,0 +1,14 @@
+{
+  "study": "COADREAD",
+  "model": "RNA-only MLP",
+  "partition": "validation",
+  "independent_test_set": false,
+  "fold": 0,
+  "epochs": 1,
+  "source_commit": "3f73ddd6705ec67d643020c5bb04fb13f9f382cc",
+  "patients": 58,
+  "nll": 0.4531189036266557,
+  "c_index": 0.6910569105691057,
+  "risk_threshold": -3.1747394800186157,
+  "logrank_p": 0.05955722549288622
+}

@@ -1,0 +1,15 @@
+{
+  "data": "synthetic RNA, patch features, and survival labels",
+  "device": "cpu",
+  "optimizer_steps": 5,
+  "training_losses": [
+    1.7172163724899292,
+    1.6055768728256226,
+    1.5111178159713745,
+    1.4565390348434448,
+    1.418807029724121
+  ],
+  "gradients_reached_both_modalities": true,
+  "synthetic_inference_patients": 2,
+  "monotone_survival_curves": true
+}

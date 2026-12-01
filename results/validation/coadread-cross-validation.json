@@ -1,0 +1,49 @@
+{
+  "study": "COADREAD",
+  "model": "RNA-only MLP",
+  "partition": "validation",
+  "independent_test_set": false,
+  "epochs_per_fold": 5,
+  "released_patients": 296,
+  "source_commit": "3f73ddd6705ec67d643020c5bb04fb13f9f382cc",
+  "folds": [
+    {
+      "patients": 58,
+      "nll": 0.4013051977702256,
+      "c_index": 0.8373983739837398,
+      "risk_threshold": -3.4502182006835938,
+      "logrank_p": 0.030926641089755624
+    },
+    {
+      "patients": 71,
+      "nll": 0.6867767491863227,
+      "c_index": 0.5725490196078431,
+      "risk_threshold": -3.5150504112243652,
+      "logrank_p": 0.623439298727496
+    },
+    {
+      "patients": 45,
+      "nll": 0.45441506426367495,
+      "c_index": 0.5769230769230769,
+      "risk_threshold": -3.8770666122436523,
+      "logrank_p": 0.2685781513995294
+    },
+    {
+      "patients": 67,
+      "nll": 0.8831109871615225,
+      "c_index": 0.6693766937669376,
+      "risk_threshold": -2.4477548599243164,
+      "logrank_p": 0.289731034757963
+    },
+    {
+      "patients": 55,
+      "nll": 0.36470007351176303,
+      "c_index": 0.6909090909090909,
+      "risk_threshold": -3.583350419998169,
+      "logrank_p": 0.2001559194955842
+    }
+  ],
+  "mean_c_index": 0.6694312510381377,
+  "std_c_index": 0.09655898095739904,
+  "valid_c_index_folds": 5
+}

@@ -1,0 +1,14 @@
+{
+  "python": "3.13.2",
+  "platform": "Windows",
+  "device": "cpu",
+  "torch_threads": 2,
+  "packages": {
+    "torch": "2.9.1",
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scipy": "1.15.2",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.10.1"
+  }
+}
