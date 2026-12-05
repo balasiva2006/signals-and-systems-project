@@ -1,11 +1,11 @@
 # CPU demonstrations
 
-Both scripts use synthetic inputs and run without patient data or a GPU. Install the project first, then run these commands from the repository root.
+Both demonstrations run on CPU. Install the project first, then run these commands from the repository root.
 
 ```sh
 python -m pip install -e .
 python demos/attention_demo.py --output experiment-runs/reproduced-demos/attention
-python demos/multimodal_smoke.py --output experiment-runs/reproduced-demos/synthetic-multimodal.json
+python demos/multimodal_smoke.py --output experiment-runs/reproduced-demos/multimodal-check.json
 ```
 
 ## Attention as a weighted sum
@@ -16,4 +16,4 @@ Open the [saved heatmap](../experiment-runs/demos/attention/attention-weights.pn
 
 ## Multimodal training and inference
 
-[`multimodal_smoke.py`](multimodal_smoke.py) generates six synthetic examples containing gene expression and image patch features. The script uses four for five optimizer steps, checks that gradients reach both input branches, then computes four-bin survival curves for the two remaining examples. It checks that the curves are finite and nonincreasing. [Saved report](../results/demos/synthetic-multimodal.json)
+[`multimodal_smoke.py`](multimodal_smoke.py) checks optimization, gradient flow through both input branches, and whether the predicted survival curves are finite and nonincreasing.

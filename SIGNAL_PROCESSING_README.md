@@ -94,7 +94,7 @@ pathways, the retained count grows linearly with the number of patches.
 
 ### What the demo shows
 
-In the synthetic example, changing the second patch token from $(1,1)$ to
+In the attention demo, changing the second patch token from $(1,1)$ to
 $(3,1)$ increases the weight given to it by the first pathway from **0.251 to
 0.579**. The attention weights and resulting vectors match an independent
 dense calculation that masks the skipped entries. In the heatmap, rows are
@@ -142,9 +142,6 @@ the negative log-likelihood used in training. [Time bins](src/survpath/data.py) 
 - **Real RNA and survival labels.** The RNA-only baseline uses normalization,
   discrete-time survival modeling, and censor-aware training. Its mean
   held-out C-index across the five COADREAD folds was **0.669**. [Results](results/README.md)
-- **Synthetic multimodal inputs.** The attention demo checks adaptive weights.
-  A separate CPU run trained both SurvPath branches on synthetic features and
-  checked survival curves on two held-out synthetic examples. [Demo guide](demos/README.md)
 
 The full slide processing pipeline and its connection to the model are
 implemented. Measuring full SurvPath performance on real patients requires

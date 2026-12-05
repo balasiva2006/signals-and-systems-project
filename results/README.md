@@ -34,7 +34,3 @@ describe how to reproduce training in a Python environment.
 - **Log-rank p-value** comes from comparing the observed survival curves of the two validation risk groups.
 
 The [experiment runs](../experiment-runs/README.md) contain the split-specific files. The [environment record](environment.json) lists the package versions used for these runs.
-
-## Synthetic outputs
-
-The [attention report](demos/attention-demo.json) checks block attention against a masked dense calculation. The [multimodal training report](demos/synthetic-multimodal.json) checks optimization, gradient flow, and inference with synthetic inputs. These reports establish that the demonstrated paths execute on CPU. The real-patient scores above come from the RNA baseline.

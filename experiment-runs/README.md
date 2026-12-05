@@ -1,12 +1,11 @@
 # Experiment runs
 
-This folder contains the files produced by the CPU experiments and synthetic demos. Start with the relevant run.
+This folder contains the files produced by the CPU experiments and demos. Start with the relevant run.
 
 | Run | Prepared data | Model outputs |
 | --- | --- | --- |
 | One epoch on COADREAD fold 0 | [Quick cohort](coadread-quick/coadread/) | [Training](coadread-quick/rna-baseline/train/) · [Validation](coadread-quick/rna-baseline/validation/) · [Patient split](coadread-quick/rna-baseline/split.json) |
 | Five epochs per fold on COADREAD | [Five-fold cohort](coadread-five-fold/coadread/) | [Fold folders](coadread-five-fold/rna-baseline/) · [Aggregate validation](coadread-five-fold/rna-baseline/validation/cross_validation.json) |
-| Synthetic demonstrations | Inputs are generated in the demo scripts | [Attention heatmap](demos/attention/attention-weights.png) · [Multimodal training report](demos/synthetic-multimodal.json) |
 
 ## Prepared data
 

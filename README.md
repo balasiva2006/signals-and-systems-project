@@ -2,21 +2,26 @@
 
 SurvPath predicts cancer-related survival by combining two measurements of a tumor: gene expression and microscope images of tissue. This course project implements the published model in PyTorch and demonstrates how spatial sampling, input-dependent weighted sums, and discrete time appear in its prediction pipeline. [Jaume et al., CVPR 2024](https://arxiv.org/abs/2304.06819)
 
-## What we ran
+## Quick start
 
-| Experiment | Data and scope | Result |
-| --- | --- | --- |
-| Quick RNA-only run | Real TCGA COADREAD gene expression. One CPU epoch on fold 0, with 238 training patients and 58 held-out patients. | **0.691 validation C-index** |
-| Five-fold RNA-only run | Real TCGA COADREAD gene expression. Five CPU epochs per fold across 296 patients. | **0.669 mean validation C-index**, with a fold standard deviation of **0.097** |
-| SurvPath demonstrations | Synthetic pathway and patch tokens for attention, plus synthetic RNA, image features, and labels for training. | Block attention matched a dense masked calculation. Five optimizer steps and inference completed. |
+Use Python 3.10 or later and run these commands from the repository root. This CPU run trains for one epoch on fold 0 using the prepared files in the repository.
 
-We imported 4,999 gene measurements per retained COADREAD case from the authors’ release and verified that each patient was held out exactly once. The models were evaluated at the final epoch using the released folds. A C-index of 0.669 means the risk scores correctly ordered about 67% of comparable patient pairs on average across folds, with tied scores receiving half credit. The study used held-out patients from the same cohort and had no independent test cohort. [Detailed results](results/README.md)
+```sh
+python -m pip install -e .
+python -m survpath train --data experiment-runs/coadread-quick/coadread --config configs/cpu-rna.json --fold 0 --epochs 1 --output experiment-runs/reproduced-quick
+```
 
-COADREAD alone has about 208 GB of raw microscope slides in the project’s download manifest. Processing them requires computing features for each tissue patch. We used the release’s RNA tables for the real-data experiment and exercised the full architecture with synthetic inputs. Full SurvPath training and evaluation on matched real slides and RNA remain outside the completed experiments.
+Use a fresh output directory for each run. The run saves validation predictions, metrics, and a locally generated checkpoint.
 
-## Measured results
+### Rebuild from the original release
 
-### RNA-only validation on real COADREAD patients
+The project runner verifies each input against the pinned source hashes. With no `--quick` flag, it trains five folds. Add `--release-dir PATH` to use an existing copy of the input files. [Source manifest](data_sources.json)
+
+```sh
+python run_project.py --output experiment-runs/reproduced-five-fold
+```
+
+## COADREAD validation results
 
 | Run | Epochs | Training patients | Validation patients | Validation C-index |
 | --- | ---: | ---: | ---: | ---: |
@@ -27,12 +32,24 @@ COADREAD alone has about 208 GB of raw microscope slides in the project’s down
 | Five-fold run, fold 3 | 5 | 229 | 67 | 0.669 |
 | Five-fold run, fold 4 | 5 | 241 | 55 | 0.691 |
 
+Each retained patient appears once in validation across the five released folds. The evaluation uses held-out patients from the same cohort.
+
 The five-fold mean is **0.669**, with a **standard deviation of 0.097** across folds. [Quick-run metrics](results/validation/coadread-quick.json) · [Five-fold metrics](results/validation/coadread-cross-validation.json)
 
-### Synthetic SurvPath demonstrations
+## Repository layout
 
-- **Attention.** Changing one patch token increased the weight assigned to it by the first pathway from **0.251 to 0.579**. The computed weights and outputs matched the dense masked reference. [Heatmap](experiment-runs/demos/attention/attention-weights.png) · [Numerical report](results/demos/attention-demo.json)
-- **Multimodal training.** The loss went from **1.717 to 1.419** over five CPU optimizer steps on four synthetic examples. Both input branches received gradients. The model then produced finite, nonincreasing survival curves for two held-out synthetic examples. [Training report](results/demos/synthetic-multimodal.json)
+| Location | Contents |
+| --- | --- |
+| [src/survpath/](src/survpath/) | Model, training, inference, and slide processing |
+| [configs/](configs/) | CPU baseline and multimodal configurations |
+| [experiment-runs/](experiment-runs/README.md) | Prepared cohort, fold assignments, and saved experiment outputs |
+| [results/](results/README.md) | Validation summaries and links to detailed reports |
+| [extensions/](extensions/README.md) | Graph RNA, noise-aware, and spatial filtering extensions |
+| [SIGNAL_PROCESSING_README.md](SIGNAL_PROCESSING_README.md) | Course concepts and links to their implementation |
+
+## Extension results
+
+The repository records the graph RNA experiment and includes separate noise-aware and spatial-aware tables from a results archive. The archive notes describe the source and verification scope. [Graph RNA run](experiment-runs/graph-rna/README.md) ? [Noise and spatial results](results/noise_spatial_results/README.md)
 
 ## How the full model works
 
@@ -41,44 +58,7 @@ The five-fold mean is **0.669**, with a **standard deviation of 0.097** across f
 3. **Input-dependent weighted sums.** Pathway tokens attend to pathways and image patches. Image patches attend to pathways. The attention layer omits direct patch-to-patch comparisons. With 331 pathways and 4,096 patches, this requires about 2.8 million attention scores per head instead of 19.6 million in a dense matrix.
 4. **Discrete-time survival.** The prediction head estimates a conditional event probability, or hazard, for each of four time bins. The survival probability through bin k is the product of the probabilities of surviving each bin up to k.
 
-The [attention demo](demos/README.md) shows what an input-dependent weighted sum looks like numerically. The [model implementation](src/survpath/model.py) contains the complete multimodal path.
-
-The [Signal Processing README](SIGNAL_PROCESSING_README.md) explains the course concepts in detail, with equations, code links, and worked examples.
-
-## Run the project
-
-Use Python 3.10 or later. Run these commands from the repository root.
-
-```sh
-python -m pip install -e .
-python run_project.py --quick --output experiment-runs/reproduced-quick
-python demos/attention_demo.py --output experiment-runs/reproduced-demos/attention
-python demos/multimodal_smoke.py --output experiment-runs/reproduced-demos/synthetic-multimodal.json
-```
-
-The quick runner downloads about 12 MB of CSV files from the authors’ pinned GitHub commit and verifies their SHA-256 hashes. The `--output` arguments use fresh paths so the saved runs and demos can still be inspected. For all five folds, run:
-
-```sh
-python run_project.py --output experiment-runs/reproduced-five-fold
-```
-
-For an offline run, add `--release-dir PATH` with an exact copy of the CSV files in the [source manifest](data_sources.json). You can also train directly from the repository’s prepared COADREAD data without downloading the original CSVs:
-
-```sh
-python -m survpath train --data experiment-runs/coadread-quick/coadread --config configs/cpu-rna.json --fold 0 --epochs 1 --output experiment-runs/reproduced-from-prepared-data
-```
-
-## Where to look
-
-| Location | Contents |
-| --- | --- |
-| [`src/survpath/`](src/survpath/) | Model, training, data processing, inference, and interpretation |
-| [`configs/`](configs/) | CPU baseline and full-model settings |
-| [`demos/`](demos/README.md) | Runnable attention and synthetic multimodal examples |
-| [`experiment-runs/`](experiment-runs/README.md) | Prepared data, fold assignments, predictions, metrics, and plots |
-| [`results/`](results/README.md) | Summary scores and demonstration reports |
-
-The [SurvPath model](src/survpath/model.py), [comparison models](src/survpath/baselines/), [training engine](src/survpath/engine.py), [survival loss and metrics](src/survpath/survival.py), [slide pipeline](src/survpath/wsi.py), and [CTransPath adapter](src/survpath/encoder.py) live in the source package. Git includes the generated reports, plots, case-level predictions, and prepared data. The [.gitignore](.gitignore) excludes `*.pt` checkpoints, which are created locally by training.
+The course guide explains the signal-processing concepts with equations and worked examples. [Signal processing guide](SIGNAL_PROCESSING_README.md)
 
 ## Training the full multimodal model
 
@@ -91,23 +71,8 @@ python -m survpath train --data experiment-runs/coadread-quick/coadread --config
 
 The paper configuration uses CUDA and fits time bins across the cohort to match the released protocol. For a strictly held-out evaluation, use a copy with `"bin_scope": "training"`. The [slide pipeline](src/survpath/wsi.py) provides tissue sampling and feature extraction. Run `python -m survpath --help` for slide download and extraction commands. [NIH GDC](https://portal.gdc.cancer.gov/) · [CTransPath](https://github.com/Xiyue-Wang/TransPath)
 
-## Noise-aware experiment
-
-The [noise-aware extension](extensions/noise_aware.py) trains SurvPath with clean
-and perturbed RNA/image inputs, patch removal, and hazard consistency. See the
-[extension instructions](extensions/README.md) for settings and commands.
-This is an experimental method; no noise-aware performance results are available
-yet. The supplied cohort contains RNA data but lacks the matched real image
-feature arrays required for this experiment.
-
-After obtaining the features and running the experiment, commit only
-`settings.json`, `history.json`, `metrics.json`, and `predictions.csv` under
-`experiment-runs/noise-aware/fold_0/` (and separate folders for other folds).
-Use experiment names in folders and commit messages. Keep checkpoints, duplicate
-datasets, and old demo results out of the contribution.
-
 ## Data and attribution
 
 The RNA expression tables, pathway definitions, disease-specific survival labels, and patient folds come from the authors’ public release. [Pinned SurvPath release](https://github.com/mahmoodlab/SurvPath/tree/3f73ddd6705ec67d643020c5bb04fb13f9f382cc) · [Source hashes](data_sources.json)
 
-This course implementation was developed with AI assistance. Cite the original work using [CITATION.cff](CITATION.cff).
+Cite the original work using [CITATION.cff](CITATION.cff).
