@@ -1,6 +1,10 @@
 # SurvPath for Signals and Systems
 
-SurvPath predicts cancer-related survival by combining two measurements of a tumor: gene expression and microscope images of tissue. This course project implements the published model in PyTorch and demonstrates how spatial sampling, input-dependent weighted sums, and discrete time appear in its prediction pipeline. [Jaume et al., CVPR 2024](https://arxiv.org/abs/2304.06819)
+A PyTorch course project on cancer survival prediction using gene expression and tissue images, with three experimental extensions: **Graph RNA**, **Noise-aware training**, and **Spatial-aware modeling**.
+
+The project implements the architecture from [Jaume et al., CVPR 2024](https://arxiv.org/abs/2304.06819), connects it to Signals and Systems concepts, and evaluates Graph RNA on real TCGA COADREAD patients. It also includes RNA baseline runs and reported Noise-aware and Spatial-aware result tables.
+
+**Start here:** [Project presentation](Project_Presentation.pdf) · [Signals and Systems explanation](SIGNAL_PROCESSING_README.md) · [Graph RNA results](experiment-runs/graph-rna/README.md) · [Noise/spatial results](results/noise_spatial_results/README.md)
 
 ## Quick start
 
@@ -21,58 +25,148 @@ The project runner verifies each input against the pinned source hashes. With no
 python run_project.py --output experiment-runs/reproduced-five-fold
 ```
 
-## COADREAD validation results
+## Our contribution
 
-| Run | Epochs | Training patients | Validation patients | Validation C-index |
-| --- | ---: | ---: | ---: | ---: |
-| Quick run, fold 0 | 1 | 238 | 58 | 0.691 |
-| Five-fold run, fold 0 | 5 | 238 | 58 | 0.837 |
-| Five-fold run, fold 1 | 5 | 225 | 71 | 0.573 |
-| Five-fold run, fold 2 | 5 | 251 | 45 | 0.577 |
-| Five-fold run, fold 3 | 5 | 229 | 67 | 0.669 |
-| Five-fold run, fold 4 | 5 | 241 | 55 | 0.691 |
+| Component | What we implemented |
+| --- | --- |
+| SurvPath | Pathway encoders, tissue-feature projection, block attention, and discrete-time survival prediction |
+| Graph RNA | Pathway graph diffusion with a retained residual channel and an RNA survival MLP |
+| Noise-aware training | Clean and perturbed input views with survival loss and hazard consistency |
+| Spatial-aware modeling | Same-slide patch neighborhoods and a learned residual feature update |
+| Evaluation | RNA baselines and five-fold Graph RNA validation |
 
-Each retained patient appears once in validation across the five released folds. The evaluation uses held-out patients from the same cohort.
+The extensions build on the published model. They are experimental methods, and the available results do not establish improvements over the original paper under a matched evaluation protocol.
 
-The five-fold mean is **0.669**, with a **standard deviation of 0.097** across folds. [Quick-run metrics](results/validation/coadread-quick.json) · [Five-fold metrics](results/validation/coadread-cross-validation.json)
+## Results and evidence
+
+### Three experimental extensions
+
+| Experiment | Five-fold mean C-index ± SD | Available evidence |
+| --- | ---: | --- |
+| **Graph RNA** | **0.6706 ± 0.1027** | Real COADREAD validation. Patient predictions, final metrics, and training histories are archived and internally checked. |
+| Noise-aware | 0.6850 ± 0.0221 | Supplied summary tables and fold scores. Patient predictions, training logs, and cohort details are not included in that results package. |
+| Spatial-aware | 0.6950 ± 0.0255 | Supplied summary tables and fold scores. Patient predictions, training logs, and cohort details are not included in that results package. |
+
+The team-result standard deviations use the population convention (`ddof=0`). **These rows do not form a controlled ranking:** the Noise-aware and Spatial-aware summaries do not establish that they used the same cohort and protocol as Graph RNA. Their source labels them as evaluated results; importing the tables does not independently verify the underlying experiments.
+
+For Graph RNA, all **296 patients** appear in validation exactly once across the five released folds. C-index and mean negative log-likelihood were recomputed from the prediction CSVs and matched the saved metrics. Validation IDs matched the source splits and were disjoint from training IDs. These checks verify the saved outputs; training was not rerun during integration. There is **no independent test cohort**.
+
+- [Graph RNA fold scores and aggregate summary](experiment-runs/graph-rna/)
+- [Noise-aware and Spatial-aware comparison tables](results/noise_spatial_results/tables/overall_comparison.csv)
+- [Reported noise-robustness scores](results/noise_spatial_results/tables/noise_robustness.csv)
+
+### RNA baseline results
+
+| Run | Scope | Result |
+| --- | --- | --- |
+| Quick RNA baseline | Real COADREAD, fold 0, one CPU epoch | 0.691 validation C-index |
+| Five-fold RNA baseline | Real COADREAD, five CPU epochs per fold | 0.669 ± 0.097 validation C-index |
+
+The earlier RNA baseline and Graph RNA are separate runs. Keep their scores and settings separate when comparing them. See the [baseline results](results/README.md).
+
+C-index measures how often predicted risks correctly order comparable patients by survival outcome, with tied risks receiving half credit. Higher values indicate better ranking. It does not measure classification accuracy or identify biological causes.
+
+## How SurvPath works
+
+1. **Tissue sampling:** find tissue in whole-slide images and extract non-overlapping patches. Frozen CTransPath maps each patch to 768 features, followed by projection to the token dimension.
+2. **Pathway tokenization:** group gene-expression measurements into biological pathways. Independent neural encoders produce 331 pathway tokens in the paper configuration.
+3. **Cross-modal attention:** pathways attend to pathways and image patches; image patches attend to pathways. Direct patch-to-patch attention is omitted.
+4. **Survival prediction:** pool each modality, concatenate the summaries, and predict four conditional event probabilities, or hazards. Survival through a time bin is the product of the probabilities of surviving each bin up to that point.
+
+With 331 pathways and 4,096 patches, the retained attention blocks require **2,821,113 scores per head**, compared with **19,598,329** for full attention, about **6.95 times fewer score entries**. This compares attention-score counts, rather than measured runtime.
+
+[Model implementation](src/survpath/model.py) · [Survival loss and metrics](src/survpath/survival.py) · [Attention demonstration](demos/README.md)
+
+## The three extensions
+
+### 1. Graph RNA
+
+The [graph filter](extensions/graph_rna.py) averages other genes within each pathway, then averages those pathway messages for each gene. One diffusion step with strength 0.2 combines the original expression with its neighbor signal. The model concatenates the smoothed expression and the residual, then feeds them to an MLP with three hidden layers and four survival outputs.
+
+The residual retains gene-specific differences removed by smoothing. Singleton and unassigned genes remain unchanged. The graph uses pathway membership, without patient outcomes entering graph construction. Because concatenation increases the first-layer parameter count, a capacity-matched baseline is needed to isolate the effect of graph filtering.
+
+The archived run used 4,999 genes, hidden dimension 256, CUDA, seed 1, and five epochs per fold. Scaling and survival time bins were fitted on training patients only. Validation uses the final epoch.
+
+### 2. Noise-aware training
+
+The [noise-aware extension](extensions/noise_aware.py) averages survival loss over clean and perturbed input views and adds a hazard-consistency penalty. Perturbations include Gaussian RNA noise, Gaussian image-feature noise, and patch masking that always retains at least one patch.
+
+The repository includes [reported perturbation summaries](results/noise_spatial_results/tables/noise_robustness.csv). The shared training runner evaluates clean validation inputs; it does not itself reproduce that separate robustness benchmark. Establishing robustness gains requires identical held-out perturbations and controls.
+
+### 3. Spatial-aware modeling
+
+The [spatial extension](extensions/spatial_filter.py) finds bounded nearest neighbors within the same slide. It combines a patch's original features, its neighbor average, and their difference through a learned residual projection. Isolated patches use their own features as the neighbor average. Zero initialization preserves a loaded base model before fine-tuning.
+
+Spatial training requires patch coordinates aligned row-for-row with the image features. Neighborhoods never connect patches from different slides. The radius is measured in level-zero pixels.
+
+## Signals and Systems connections
+
+| Course concept | Connection to the project |
+| --- | --- |
+| Spatial sampling | Tissue windows at a defined resolution become discrete patch inputs |
+| Signal representation | Gene-expression channels and patch embeddings represent complementary measurements |
+| Graph filtering | Graph RNA smooths expression over pathway-defined neighborhoods and retains a residual |
+| Noise and perturbations | Noise-aware training examines sensitivity to corrupted features and missing patches |
+| Local spatial aggregation | Spatial-aware modeling combines a patch with nearby tissue features |
+| Weighted sums | Attention aggregates values with weights that depend on the input |
+| Discrete time | Conditional hazards define survival across four time bins |
+
+Gene channels are categorical measurements, not samples of a temporal waveform. Neural encoders and attention are input-dependent transformations; they should not be described as linear time-invariant systems. See the [detailed course explanation](SIGNAL_PROCESSING_README.md).
+
+## Run the extensions
+
+### Run Graph RNA
+
+```sh
+python -m extensions.train --extension graph --data experiment-runs/coadread-quick/coadread --config configs/cpu-rna.json --device cuda --seed 1 --strength 0.2 --steps 1 --epochs 5 --fold 0 --output experiment-runs/reproduced-graph-fold0
+```
+
+Use `--device cpu` if CUDA is unavailable. Repeat with `--fold 1` through `--fold 4`, using a fresh output directory for each fold. A CPU run may differ numerically from the archived CUDA run. The extension runner records settings, histories, metrics, predictions, and a checkpoint; it does not support resuming an interrupted run.
+
+### Run extension checks
+
+```sh
+python -m unittest extensions.test_extensions -v
+```
+
+See the [extension instructions](extensions/README.md) for Noise-aware and Spatial-aware commands. Both require matched real image-feature arrays, which are absent from the prepared RNA cohort. Spatial-aware training additionally requires aligned coordinates. The supplied summary tables do not replace those inputs or provide a complete reproduction of the reported runs.
+
+### Prepare full multimodal inputs
+
+Place CTransPath feature arrays under the prepared cohort's `features/` directory, using the slide filenames in its manifest. Each array must have one row per patch and 768 columns. Audit the inputs before training:
+
+```sh
+python -m survpath audit --data experiment-runs/coadread-quick/coadread --features
+```
+
+The [slide pipeline](src/survpath/wsi.py) supports tissue sampling and feature extraction. For the original training engine, use a copy of [configs/paper.json](configs/paper.json) with `"bin_scope": "training"` for training-only time-bin fitting. The extension runner enforces training-only fitting independently of that configuration field. Run `python -m survpath --help` for available commands.
 
 ## Repository layout
 
 | Location | Contents |
 | --- | --- |
+| [Project_Presentation.pdf](Project_Presentation.pdf) | Course presentation |
 | [src/survpath/](src/survpath/) | Model, training, inference, and slide processing |
 | [configs/](configs/) | CPU baseline and multimodal configurations |
 | [experiment-runs/](experiment-runs/README.md) | Prepared cohort, fold assignments, and saved experiment outputs |
 | [results/](results/README.md) | Validation summaries and links to detailed reports |
+| [Graph RNA results](experiment-runs/graph-rna/README.md) | Fold predictions and validation metrics |
+| [Noise and spatial results](results/noise_spatial_results/README.md) | Reported extension scores and verification scope |
 | [extensions/](extensions/README.md) | Graph RNA, noise-aware, and spatial filtering extensions |
 | [SIGNAL_PROCESSING_README.md](SIGNAL_PROCESSING_README.md) | Course concepts and links to their implementation |
 
-## Extension results
+## Limitations and next steps
 
-The repository records the graph RNA experiment and includes separate noise-aware and spatial-aware tables from a results archive. The archive notes describe the source and verification scope. [Graph RNA run](experiment-runs/graph-rna/README.md) ? [Noise and spatial results](results/noise_spatial_results/README.md)
+- Graph RNA validation covers one cohort, with substantial variation across folds and no independent test cohort.
+- Noise-aware and Spatial-aware tables need supporting patient predictions, splits, run settings, and training logs before independent verification or matched comparisons.
+- Full multimodal evaluation requires matching slide features and RNA measurements.
+- C-index and perturbation scores do not establish biological explanations. Gene/pathway attributions and tissue-region maps need separate analysis and validation.
+- Controlled comparisons should use matching splits, preprocessing, training budgets, and appropriate model-capacity controls. Select hyperparameters using training-only inner validation.
 
-## How the full model works
+## Team, data, and attribution
 
-1. **Spatial sampling.** The slide pipeline finds tissue and samples non-overlapping image patches. CTransPath converts each patch into a vector of 768 features.
-2. **Gene-expression channels.** SurvPath groups related genes by biological pathway. A small neural network maps each pathway’s expression values to a token.
-3. **Input-dependent weighted sums.** Pathway tokens attend to pathways and image patches. Image patches attend to pathways. The attention layer omits direct patch-to-patch comparisons. With 331 pathways and 4,096 patches, this requires about 2.8 million attention scores per head instead of 19.6 million in a dense matrix.
-4. **Discrete-time survival.** The prediction head estimates a conditional event probability, or hazard, for each of four time bins. The survival probability through bin k is the product of the probabilities of surviving each bin up to k.
+**Team:** P Bala Siva, A Sreeja, and K Reshmitha.
 
-The course guide explains the signal-processing concepts with equations and worked examples. [Signal processing guide](SIGNAL_PROCESSING_README.md)
+The RNA measurements, pathway definitions, disease-specific survival labels, and patient folds come from the authors' public release. [Pinned SurvPath release](https://github.com/mahmoodlab/SurvPath/tree/3f73ddd6705ec67d643020c5bb04fb13f9f382cc) · [Source manifest and hashes](data_sources.json)
 
-## Training the full multimodal model
-
-Full SurvPath needs RNA data and CTransPath patch features for the same cases. Place the feature arrays in the prepared cohort’s `features/` directory using the slide filenames listed in its manifest. Each array has one row per patch and 768 columns. Audit the features before training one fold.
-
-```sh
-python -m survpath audit --data experiment-runs/coadread-quick/coadread --features
-python -m survpath train --data experiment-runs/coadread-quick/coadread --config configs/paper.json --fold 0 --epochs 1 --output experiment-runs/coadread-multimodal-fold0
-```
-
-The paper configuration uses CUDA and fits time bins across the cohort to match the released protocol. For a strictly held-out evaluation, use a copy with `"bin_scope": "training"`. The [slide pipeline](src/survpath/wsi.py) provides tissue sampling and feature extraction. Run `python -m survpath --help` for slide download and extraction commands. [NIH GDC](https://portal.gdc.cancer.gov/) · [CTransPath](https://github.com/Xiyue-Wang/TransPath)
-
-## Data and attribution
-
-The RNA expression tables, pathway definitions, disease-specific survival labels, and patient folds come from the authors’ public release. [Pinned SurvPath release](https://github.com/mahmoodlab/SurvPath/tree/3f73ddd6705ec67d643020c5bb04fb13f9f382cc) · [Source hashes](data_sources.json)
-
-Cite the original work using [CITATION.cff](CITATION.cff).
+Credit the original method using [CITATION.cff](CITATION.cff). [Original paper](https://arxiv.org/abs/2304.06819) · [NIH GDC](https://portal.gdc.cancer.gov/) · [CTransPath](https://github.com/Xiyue-Wang/TransPath)
