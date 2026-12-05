@@ -1,0 +1,7 @@
+{
+  "partition": "validation",
+  "independent_test_set": false,
+  "patients": 55,
+  "nll": 0.3628540017218752,
+  "c_index": 0.6848484848484848
+}

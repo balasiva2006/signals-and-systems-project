@@ -1,0 +1,9 @@
+{
+  "partition": "validation",
+  "independent_test_set": false,
+  "folds": 5,
+  "patients": 296,
+  "mean_c_index": 0.6705773439058949,
+  "std_c_index": 0.10269023929906755,
+  "std_ddof": 0
+}
