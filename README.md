@@ -96,3 +96,25 @@ The paper configuration uses CUDA and fits time bins across the cohort to match 
 The RNA expression tables, pathway definitions, disease-specific survival labels, and patient folds come from the authors’ public release. [Pinned SurvPath release](https://github.com/mahmoodlab/SurvPath/tree/3f73ddd6705ec67d643020c5bb04fb13f9f382cc) · [Source hashes](data_sources.json)
 
 This course implementation was developed with AI assistance. Cite the original work using [CITATION.cff](CITATION.cff).
+
+## Graph RNA experiment
+
+The independent graph RNA extension smooths expression through shared pathway
+membership, retains the residual, and trains a survival MLP on both channels.
+It uses the prepared RNA data without image features. Run from the repository root:
+
+```sh
+python -m pip install -e .
+python -m extensions.train --extension graph --data experiment-runs/coadread-quick/coadread --config configs/cpu-rna.json --epochs 5 --fold 0 --output experiment-runs/ext-graph-fold0
+```
+
+Use a fresh output directory. For the control, select `--extension rna-baseline`
+with identical settings and a separate output directory. Repeat folds 0 through 4
+for a five-fold comparison; preprocessing is fitted on training patients only.
+The runner loads modules only for the selected experiment, so graph RNA can run
+before the noise-aware and spatial extensions are merged.
+
+No graph RNA results are included yet, and no improvement over the baseline has
+been established. Completed runs produce `settings.json`, `history.json`,
+`metrics.json`, and `predictions.csv` for sharing; `extension.pt` stays local.
+See [extension details](extensions/README.md) for method and evaluation limitations.
