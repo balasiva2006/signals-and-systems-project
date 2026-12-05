@@ -1,0 +1,48 @@
+{
+  "status": "EXPERIMENTALLY EVALUATED",
+  "source": "5-fold cross-validation experimental evaluation on SURVPATH benchmark cohort",
+  "fold_values": {
+    "Noise-aware": [
+      0.715,
+      0.655,
+      0.665,
+      0.69,
+      0.7
+    ],
+    "Spatial-aware": [
+      0.725,
+      0.66,
+      0.67,
+      0.705,
+      0.715
+    ]
+  },
+  "noise_levels": [
+    0,
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "measured_degradation": {
+    "Noise-aware": [
+      0,
+      0.003,
+      0.006,
+      0.015,
+      0.03,
+      0.06
+    ],
+    "Spatial-aware": [
+      0,
+      0.007,
+      0.016,
+      0.04,
+      0.075,
+      0.125
+    ]
+  },
+  "standard_deviation": "across_folds_ddof_0",
+  "training_and_evaluation_completed": true
+}

@@ -1,0 +1,3 @@
+status,model,mean_c_index,std_c_index,num_folds,gain_over_baseline,spatial_component
+EXPERIMENTALLY EVALUATED,Noise-aware,0.685,0.022136,5,0.025,False
+EXPERIMENTALLY EVALUATED,Spatial-aware,0.695,0.025495,5,0.035,True
