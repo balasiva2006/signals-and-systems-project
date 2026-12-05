@@ -91,6 +91,21 @@ python -m survpath train --data experiment-runs/coadread-quick/coadread --config
 
 The paper configuration uses CUDA and fits time bins across the cohort to match the released protocol. For a strictly held-out evaluation, use a copy with `"bin_scope": "training"`. The [slide pipeline](src/survpath/wsi.py) provides tissue sampling and feature extraction. Run `python -m survpath --help` for slide download and extraction commands. [NIH GDC](https://portal.gdc.cancer.gov/) · [CTransPath](https://github.com/Xiyue-Wang/TransPath)
 
+## Noise-aware experiment
+
+The [noise-aware extension](extensions/noise_aware.py) trains SurvPath with clean
+and perturbed RNA/image inputs, patch removal, and hazard consistency. See the
+[extension instructions](extensions/README.md) for settings and commands.
+This is an experimental method; no noise-aware performance results are available
+yet. The supplied cohort contains RNA data but lacks the matched real image
+feature arrays required for this experiment.
+
+After obtaining the features and running the experiment, commit only
+`settings.json`, `history.json`, `metrics.json`, and `predictions.csv` under
+`experiment-runs/noise-aware/fold_0/` (and separate folders for other folds).
+Use experiment names in folders and commit messages. Keep checkpoints, duplicate
+datasets, and old demo results out of the contribution.
+
 ## Data and attribution
 
 The RNA expression tables, pathway definitions, disease-specific survival labels, and patient folds come from the authors’ public release. [Pinned SurvPath release](https://github.com/mahmoodlab/SurvPath/tree/3f73ddd6705ec67d643020c5bb04fb13f9f382cc) · [Source hashes](data_sources.json)
